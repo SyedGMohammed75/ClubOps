@@ -1,0 +1,200 @@
+:root {
+    --primary-color: #4361ee;
+    --secondary-color: #3f37c9;
+    --success-color: #10b981;
+    --info-color: #3b82f6;
+    --warning-color: #f59e0b;
+    --danger-color: #ef4444;
+    --light-bg: #f4f6fb;
+    --dark-text: #1e293b;
+    --card-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--light-bg);
+    color: var(--dark-text);
+}
+
+/* Dropdown & Filter Selects */
+.status-select {
+    padding-right: 2.25rem !important;
+    min-width: 145px !important;
+    cursor: pointer;
+    background-position: right 0.65rem center !important;
+}
+
+.filter-select {
+    cursor: pointer;
+}
+
+/* Navbar Enhancements */
+.navbar {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)) !important;
+    padding: 0.9rem 0;
+    box-shadow: 0 2px 12px rgba(67, 97, 238, 0.25);
+}
+
+.navbar-brand {
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    font-size: 1.45rem;
+}
+
+/* Hero Section */
+.hero-section {
+    padding: 90px 0 80px;
+    background: linear-gradient(180deg, rgba(67, 97, 238, 0.08) 0%, rgba(59, 130, 246, 0.02) 100%);
+    border-radius: 0 0 48px 48px;
+    margin-bottom: 48px;
+}
+
+.hero-title {
+    font-weight: 800;
+    color: var(--secondary-color);
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.02em;
+}
+
+/* Card Styling */
+.card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-header {
+    background-color: transparent !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    padding: 1.25rem 1.5rem;
+}
+
+/* Login Page Specific */
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+}
+
+.login-card {
+    max-width: 420px;
+    width: 100%;
+    padding: 1.5rem;
+}
+
+/* Pills Tabs */
+.nav-pills .nav-link {
+    color: #475569;
+    background-color: #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.nav-pills .nav-link.active {
+    background-color: var(--primary-color);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+}
+
+/* Table Styling */
+.table {
+    border-collapse: separate;
+    border-spacing: 0 8px;
+}
+
+.table thead th {
+    border: none;
+    color: #64748b;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    padding: 0.75rem 1rem;
+}
+
+.table tbody tr {
+    background-color: #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    border-radius: 12px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.table tbody tr:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+}
+
+.table td {
+    border: none;
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+.table td:first-child {
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+}
+
+.table td:last-child {
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+}
+
+/* Status & Priority Badges */
+.badge {
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.74rem;
+}
+
+.bg-success { background-color: #d1fae5 !important; color: #065f46 !important; }
+.bg-warning { background-color: #fef3c7 !important; color: #92400e !important; }
+.bg-info { background-color: #dbeafe !important; color: #1e40af !important; }
+.bg-danger { background-color: #fee2e2 !important; color: #991b1b !important; }
+.bg-secondary { background-color: #e2e8f0 !important; color: #334155 !important; }
+
+/* Form Controls */
+.form-control, .form-select {
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+.form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.12);
+    border-color: var(--primary-color);
+}
+
+/* Stat Cards */
+.stat-card {
+    padding: 1.35rem;
+    text-align: center;
+    border-radius: 16px;
+    background: #ffffff;
+}
+
+.stat-icon {
+    font-size: 1.75rem;
+    margin-bottom: 0.5rem;
+    color: var(--primary-color);
+}
+
+.avatar-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #eef2ff;
+    color: var(--primary-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}

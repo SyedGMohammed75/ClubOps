@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register - ClubOps</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body class="login-container">
+    <div class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+          <div class="text-center mb-4">
+            <a href="/" class="text-decoration-none text-dark">
+              <h2 class="fw-bold">
+                <i class="fas fa-cubes-stacked text-primary me-2"></i>ClubOps
+              </h2>
+            </a>
+          </div>
+          <div class="card login-card mx-auto shadow-lg" style="max-width: 460px;">
+            <div class="card-body">
+              <h3 class="text-center mb-4 fw-bold">Join Your Club</h3>
+
+              {% if error %}
+              <div
+                class="alert alert-danger d-flex align-items-center"
+                role="alert"
+              >
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <div>{{ error }}</div>
+              </div>
+              {% endif %}
+
+              <form method="POST">
+                <div class="mb-3">
+                  <label for="name" class="form-label text-muted small fw-bold text-uppercase">Full Name</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="name"
+                    name="name"
+                    placeholder="e.g. Priya Nair"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label for="email" class="form-label text-muted small fw-bold text-uppercase">Email Address</label>
+                  <input
+                    type="email"
+                    class="form-control"
+                    id="email"
+                    name="email"
+                    placeholder="name@clubops.edu"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label for="password" class="form-label text-muted small fw-bold text-uppercase">Password (min 6 chars)</label>
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="password"
+                    name="password"
+                    minlength="6"
+                    placeholder="••••••••"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label for="club_id" class="form-label text-muted small fw-bold text-uppercase">Club</label>
+                  <select class="form-select" id="club_id" name="club_id" required onchange="filterDomains()">
+                    {% for club in clubs %}
+                    <option value="{{ club.club_id }}">{{ club.club_name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="mb-4">
+                  <label for="domain_id" class="form-label text-muted small fw-bold text-uppercase">Domain (Optional)</label>
+                  <select class="form-select" id="domain_id" name="domain_id">
+                    <option value="">General Member</option>
+                    {% for dom in domains %}
+                    <option value="{{ dom.domain_id }}" data-club="{{ dom.club_id }}">
+                      {{ dom.domain_name }}
+                    </option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <button
+                  type="submit"
+                  class="btn btn-primary w-100 py-3 fw-bold rounded-pill shadow-sm"
+                >
+                  Create Account <i class="fas fa-user-plus ms-2"></i>
+                </button>
+              </form>
+            </div>
+            <div class="card-footer bg-white border-0 text-center pb-3">
+              <p class="text-muted small mb-0">
+                Already registered?
+                <a href="/login" class="text-primary fw-bold text-decoration-none">Sign In</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function filterDomains() {
+        const selectedClub = document.getElementById("club_id").value;
+        const domainSelect = document.getElementById("domain_id");
+        let firstValid = "";
+        Array.from(domainSelect.options).forEach((opt) => {
+          if (!opt.value) {
+            opt.hidden = false;
+            return;
+          }
+          const matches = opt.dataset.club === selectedClub;
+          opt.hidden = !matches;
+          if (!matches && opt.selected) {
+            domainSelect.value = firstValid;
+          }
+        });
+      }
+      document.addEventListener("DOMContentLoaded", filterDomains);
+    </script>
+  </body>
+</html>

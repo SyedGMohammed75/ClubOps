@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClubOps - Club Domain Duty Allocation System</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">
+          <i class="fas fa-cubes-stacked me-2"></i>ClubOps
+        </a>
+        <div class="ms-auto d-flex gap-2">
+          <a href="/register" class="btn btn-outline-light px-4 rounded-pill"
+            >Register</a
+          >
+          <a href="/login" class="btn btn-light px-4 rounded-pill shadow-sm fw-semibold"
+            >Login</a
+          >
+        </div>
+      </div>
+    </nav>
+
+    <header class="hero-section text-center">
+      <div class="container">
+        <span class="badge bg-info mb-3 px-3 py-2 rounded-pill">
+          <i class="fas fa-database me-1"></i> Relational DBMS + Role-Based Accountability
+        </span>
+        <h1 class="hero-title display-4">Club Domain Duty Allocation System</h1>
+        <p class="lead text-muted mb-4 mx-auto" style="max-width: 650px">
+          Empower your student organization with a normalized relational database
+          for domain duties, event coordination, trigger-driven audit logs, and
+          real-time workload analytics.
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+          <a
+            href="/login"
+            class="btn btn-primary btn-lg px-5 rounded-pill shadow"
+            >Open Dashboard</a
+          >
+          <a
+            id="learn-more-btn"
+            href="#features"
+            class="btn btn-outline-primary btn-lg px-5 rounded-pill"
+            >Explore Features</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main class="container mb-5" id="features">
+      <div class="row g-4 text-center">
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 p-4 border-0">
+            <div class="mb-3">
+              <i class="fas fa-user-shield fa-3x text-primary"></i>
+            </div>
+            <h5 class="fw-bold">Club-Scoped RBAC</h5>
+            <p class="text-muted small mb-0">
+              Granular permissions for Presidents, Vice Presidents, Domain
+              Heads, and Members with strict multi-club isolation.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 p-4 border-0">
+            <div class="mb-3">
+              <i class="fas fa-tasks fa-3x text-info"></i>
+            </div>
+            <h5 class="fw-bold">Priority &amp; Deadlines</h5>
+            <p class="text-muted small mb-0">
+              Assign duties across events and domains with priority tiers,
+              overdue alerts, status tracking, and CSV export.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 p-4 border-0">
+            <div class="mb-3">
+              <i class="fas fa-chart-line fa-3x text-success"></i>
+            </div>
+            <h5 class="fw-bold">SQL View Analytics</h5>
+            <p class="text-muted small mb-0">
+              Monitor domain completion percentages and member workloads backed
+              by live relational SQL aggregation views.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 p-4 border-0">
+            <div class="mb-3">
+              <i class="fas fa-history fa-3x text-warning"></i>
+            </div>
+            <h5 class="fw-bold">Trigger Audit Trail</h5>
+            <p class="text-muted small mb-0">
+              Every duty status transition is automatically recorded in an
+              immutable audit log via database triggers.
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="py-4 bg-white text-center border-top">
+      <div class="container">
+        <p class="text-muted small mb-0">
+          &copy; 2026 ClubOps Management System. Built with Flask, MySQL &amp;
+          SQLite.
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      document
+        .getElementById("learn-more-btn")
+        .addEventListener("click", function (e) {
+          e.preventDefault();
+          const target = document.getElementById("features");
+          const navHeight = document.querySelector(".navbar").offsetHeight;
+          const targetPosition =
+            target.getBoundingClientRect().top +
+            window.pageYOffset -
+            navHeight -
+            30;
+
+          window.scrollTo({
+            top: targetPosition,
+            behavior: "smooth",
+          });
+        });
+    </script>
+  </body>
+</html>

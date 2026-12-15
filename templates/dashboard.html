@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ClubOps</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="/dashboard">
+                <i class="fas fa-cubes-stacked me-2"></i>ClubOps
+                <span class="badge bg-white text-primary ms-3 fs-6 fw-semibold rounded-pill px-3 py-1">
+                    {{ club_name }}
+                </span>
+            </a>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <span class="badge bg-dark bg-opacity-25 text-white rounded-pill px-3 py-2 d-none d-md-inline-flex align-items-center">
+                    <i class="fas fa-database me-1"></i> {{ db_backend|upper }}
+                </span>
+                <div class="dropdown">
+                    <button class="btn btn-link text-white text-decoration-none dropdown-toggle fw-semibold" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle me-2"></i>{{ name }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                        <li>
+                            <div class="dropdown-header">
+                                <div class="fw-bold text-dark">{{ role }}</div>
+                                {% if domain_name %}
+                                <div class="small text-muted">{{ domain_name }}</div>
+                                {% endif %}
+                            </div>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div id="alert-container"></div>
+
+        <!-- KPI Summary Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="stat-card shadow-sm h-100">
+                    <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
+                    <h3 id="total-duties-count" class="fw-bold mb-1">0</h3>
+                    <p class="text-muted small mb-0">Total Duties</p>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card shadow-sm h-100">
+                    <div class="stat-icon text-warning"><i class="fas fa-spinner"></i></div>
+                    <h3 id="in-progress-count" class="fw-bold mb-1">0</h3>
+                    <p class="text-muted small mb-0">In Progress</p>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card shadow-sm h-100">
+                    <div class="stat-icon text-success"><i class="fas fa-check-double"></i></div>
+                    <h3 id="completed-count" class="fw-bold mb-1">0</h3>
+                    <p class="text-muted small mb-0">Completed</p>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card shadow-sm h-100">
+                    <div class="stat-icon text-danger"><i class="fas fa-exclamation-triangle"></i></div>
+                    <h3 id="attention-count" class="fw-bold mb-1">0</h3>
+                    <p class="text-muted small mb-0">Blocked / Overdue</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-pills mb-4 gap-2" id="dashboardTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active rounded-pill px-4 fw-semibold" id="duties-tab" data-bs-toggle="pill" data-bs-target="#duties-pane" type="button" role="tab">
+                    <i class="fas fa-tasks me-2"></i>Duty Board
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill px-4 fw-semibold" id="events-tab" data-bs-toggle="pill" data-bs-target="#events-pane" type="button" role="tab" onclick="fetchEvents()">
+                    <i class="fas fa-calendar-alt me-2"></i>Events &amp; Domains
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill px-4 fw-semibold" id="analytics-tab" data-bs-toggle="pill" data-bs-target="#analytics-pane" type="button" role="tab" onclick="fetchAnalytics()">
+                    <i class="fas fa-chart-bar me-2"></i>Workload &amp; Analytics
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill px-4 fw-semibold" id="audit-tab" data-bs-toggle="pill" data-bs-target="#audit-pane" type="button" role="tab" onclick="fetchAuditLogs()">
+                    <i class="fas fa-history me-2"></i>Audit Trail
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="dashboardTabContent">
+            <!-- 1. DUTY BOARD -->
+            <div class="tab-pane fade show active" id="duties-pane" role="tabpanel">
+                <div class="card border-0">
+                    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <h5 class="mb-0 fw-bold"><i class="fas fa-tasks me-2 text-primary"></i>Duty Assignments</h5>
+                            <small class="text-muted">Role: <strong>{{ role }}</strong>{% if domain_name %} &middot; {{ domain_name }}{% endif %}</small>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="exportCsv()">
+                                <i class="fas fa-file-csv me-1"></i> Export CSV
+                            </button>
+                            <button class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="fetchDuties()">
+                                <i class="fas fa-sync-alt me-1"></i> Refresh
+                            </button>
+                            {% if role in ['President', 'Vice President', 'Domain Head'] %}
+                            <button class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#assignDutyModal">
+                                <i class="fas fa-plus me-1"></i> Assign Duty
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <!-- Search & Filter Bar -->
+                        <div class="row g-2 mb-4 align-items-center">
+                            <div class="col-md-3">
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+                                    <input type="text" id="filter-search" class="form-control" placeholder="Search duty, assignee, event..." oninput="debouncedFetchDuties()">
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <select id="filter-status" class="form-select form-select-sm filter-select" onchange="fetchDuties()">
+                                    <option value="">All Statuses</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="Blocked">Blocked</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <select id="filter-domain" class="form-select form-select-sm filter-select" onchange="fetchDuties()">
+                                    <option value="">All Domains</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <select id="filter-event" class="form-select form-select-sm filter-select" onchange="fetchDuties()">
+                                    <option value="">All Events</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-3 d-flex gap-3 align-items-center justify-content-md-end">
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="filter-mine" onchange="fetchDuties()">
+                                    <label class="form-check-label small fw-semibold" for="filter-mine">My Duties</label>
+                                </div>
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="filter-overdue" onchange="fetchDuties()">
+                                    <label class="form-check-label small fw-semibold text-danger" for="filter-overdue">Overdue</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Assignee</th>
+                                        <th>Duty &amp; Priority</th>
+                                        <th>Domain &amp; Event</th>
+                                        <th>Due Date</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="duty-table-body">
+                                    <tr>
+                                        <td colspan="6" class="text-center py-5">
+                                            <div class="spinner-border text-primary" role="status"></div>
+                                            <p class="mt-2 text-muted">Loading assignments...</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. EVENTS & DOMAINS -->
+            <div class="tab-pane fade" id="events-pane" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="card border-0 h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0 fw-bold"><i class="fas fa-calendar-day me-2 text-primary"></i>Club Events</h5>
+                                {% if role in ['President', 'Vice President'] %}
+                                <button class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#createEventModal">
+                                    <i class="fas fa-plus me-1"></i> New Event
+                                </button>
+                                {% endif %}
+                            </div>
+                            <div class="card-body p-4">
+                                <div id="events-list" class="row g-3"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="card border-0 h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0 fw-bold"><i class="fas fa-layer-group me-2 text-info"></i>Domains</h5>
+                                {% if role in ['President', 'Vice President'] %}
+                                <button class="btn btn-outline-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#createDomainModal">
+                                    <i class="fas fa-plus me-1"></i> Add
+                                </button>
+                                {% endif %}
+                            </div>
+                            <div class="card-body p-4">
+                                <div id="domains-list" class="d-flex flex-column gap-3"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. ANALYTICS & WORKLOAD -->
+            <div class="tab-pane fade" id="analytics-pane" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="card border-0 h-100">
+                            <div class="card-header">
+                                <h5 class="mb-0 fw-bold"><i class="fas fa-chart-pie me-2 text-primary"></i>Domain Completion Progress</h5>
+                                <small class="text-muted">Backed by SQL View <code>v_domain_progress</code></small>
+                            </div>
+                            <div class="card-body p-4" id="domain-progress-container"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card border-0 h-100">
+                            <div class="card-header">
+                                <h5 class="mb-0 fw-bold"><i class="fas fa-users-cog me-2 text-success"></i>Member Workload</h5>
+                                <small class="text-muted">Backed by SQL View <code>v_member_workload</code></small>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="table-responsive">
+                                    <table class="table align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Member</th>
+                                                <th>Role</th>
+                                                <th class="text-center">Active</th>
+                                                <th class="text-center">Done</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="member-workload-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. TRIGGER AUDIT TRAIL -->
+            <div class="tab-pane fade" id="audit-pane" role="tabpanel">
+                <div class="card border-0">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-0 fw-bold"><i class="fas fa-history me-2 text-warning"></i>Status Audit Trail</h5>
+                            <small class="text-muted">Automatically captured via database triggers on <code>DUTY_ASSIGNMENT</code></small>
+                        </div>
+                        <button class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="fetchAuditLogs()">
+                            <i class="fas fa-sync-alt me-1"></i> Refresh
+                        </button>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Duty / Event</th>
+                                        <th>Assignee</th>
+                                        <th>Transition</th>
+                                        <th>Changed By</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="audit-log-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Assign New Duty -->
+    <div class="modal fade" id="assignDutyModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-plus-circle text-primary me-2"></i>Assign New Duty</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="assign-duty-form" onsubmit="submitNewDuty(event)">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Duty Title</label>
+                            <input type="text" class="form-control" id="new-duty-title" required placeholder="e.g. Configure Check-In QR Scanner">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-muted">Event</label>
+                                <select class="form-select" id="new-duty-event" required></select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-muted">Domain</label>
+                                <select class="form-select" id="new-duty-domain" required></select>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-muted">Assignee</label>
+                                <select class="form-select" id="new-duty-assignee" required></select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-muted">Priority</label>
+                                <select class="form-select" id="new-duty-priority">
+                                    <option value="Low">Low</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="High">High</option>
+                                    <option value="Critical">Critical</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Due Date</label>
+                            <input type="date" class="form-control" id="new-duty-due">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Description / Notes</label>
+                            <textarea class="form-control" id="new-duty-notes" rows="2" placeholder="Optional instructions or deliverables..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">Assign Duty</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Update Duty Notes & Status -->
+    <div class="modal fade" id="editNotesModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-edit text-primary me-2"></i>Update Duty Progress</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form onsubmit="submitNotesUpdate(event)">
+                    <div class="modal-body">
+                        <input type="hidden" id="edit-assignment-id">
+                        <p class="fw-semibold mb-3" id="edit-duty-label"></p>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Status</label>
+                            <select class="form-select" id="edit-duty-status">
+                                <option value="Pending">Pending</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Blocked">Blocked</option>
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Progress Notes</label>
+                            <textarea class="form-control" id="edit-duty-notes" rows="3" placeholder="Share progress update or blocker details..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">Save Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Create Event -->
+    <div class="modal fade" id="createEventModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-calendar-plus text-primary me-2"></i>Create Club Event</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form onsubmit="submitNewEvent(event)">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Event Name</label>
+                            <input type="text" class="form-control" id="new-event-name" required placeholder="e.g. Spring CodeFest 2027">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-muted">Event Date</label>
+                                <input type="date" class="form-control" id="new-event-date" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-muted">Status</label>
+                                <select class="form-select" id="new-event-status">
+                                    <option value="Upcoming" selected>Upcoming</option>
+                                    <option value="Ongoing">Ongoing</option>
+                                    <option value="Completed">Completed</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Venue</label>
+                            <input type="text" class="form-control" id="new-event-venue" placeholder="e.g. Main Auditorium">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">Create Event</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Create Domain -->
+    <div class="modal fade" id="createDomainModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-layer-group text-info me-2"></i>Add Club Domain</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form onsubmit="submitNewDomain(event)">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Domain Name</label>
+                            <input type="text" class="form-control" id="new-domain-name" required placeholder="e.g. Content & Documentation">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Description</label>
+                            <textarea class="form-control" id="new-domain-desc" rows="2" placeholder="Responsibilities of this domain..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">Add Domain</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const currentUserId = {{ user_id | tojson }};
+        const userRole = {{ role | tojson }};
+        const userDomainId = {{ domain_id | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', initDashboard);
+    </script>
+</body>
+</html>
